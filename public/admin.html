@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Panel — 3X LEGENDS MINI BOT</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div id="loginView" class="screen">
+  <form id="loginForm" class="card">
+    <h1>⚡ Admin Panel</h1>
+    <p class="sub">3X LEGENDS MINI BOT</p>
+    <input type="email" id="loginEmail" placeholder="Email" required autocomplete="username">
+    <input type="password" id="loginPassword" placeholder="Password" required autocomplete="current-password">
+    <button type="submit">Login</button>
+    <div id="loginError" class="error"></div>
+  </form>
+</div>
+
+<div id="panelView" class="screen" style="display:none">
+  <header class="topbar">
+    <div class="brand">⚡ Admin Panel</div>
+    <nav>
+      <button class="tab active" data-tab="files">📁 Files</button>
+      <button class="tab" data-tab="users">👥 Users</button>
+      <button class="tab" data-tab="settings">⚙️ Settings</button>
+    </nav>
+    <div class="topbar-right">
+      <button id="restartBtn" class="danger">🔄 Restart Bot</button>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <section id="tab-files" class="tab-panel active">
+    <div class="files-layout">
+      <div class="tree-panel">
+        <div class="tree-actions">
+          <button id="newFileBtn">+ New File</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Error ka word/message search karein...">
+          <button id="searchBtn">🔎</button>
+        </div>
+        <div id="searchResults"></div>
+        <div id="tree"></div>
+      </div>
+      <div class="editor-panel">
+        <div class="editor-head">
+          <span id="currentFilePath">Koi file chuniye</span>
+          <div>
+            <label class="auto-restart"><input type="checkbox" id="autoRestart" checked> Save par auto-restart</label>
+            <button id="saveBtn" disabled>💾 Save</button>
+            <label id="uploadLabel" class="upload-label" style="display:none">📤 Upload File (replace)
+              <input type="file" id="uploadInput" hidden>
+            </label>
+            <button id="deleteBtn" disabled class="danger">🗑 Delete</button>
+          </div>
+        </div>
+        <textarea id="editor" spellcheck="false" placeholder="File content yahan dikhega..."></textarea>
+        <div id="editorMsg" class="msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-users" class="tab-panel">
+    <h2>Connected Users</h2>
+    <p id="userCount" class="sub"></p>
+    <table id="usersTable">
+      <thead><tr><th>#</th><th>Phone</th><th>Status</th><th>Connected Since</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section id="tab-settings" class="tab-panel">
+    <h2>Admin Account</h2>
+    <form id="pwForm" class="card">
+      <input type="password" id="newPassword" placeholder="New password (min 6 chars)" required minlength="6">
+      <button type="submit">Password Badlein</button>
+      <div id="pwMsg" class="msg"></div>
+    </form>
+  </section>
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>
