@@ -5,13 +5,14 @@ let sessionId = null;
 let connected = false;
 let pairingTimer = null;
 let qrTimer = null;
+let rawPairingCode = '';
 
 socket.on('connect', () => setConnectionBadge(true));
 socket.on('disconnect', () => setConnectionBadge(false));
 socket.on('session_id', ({ sessionId: sid }) => { sessionId = sid; });
 socket.on('status', ({ message }) => setStatus(message));
 socket.on('qr', ({ qr }) => showQR(qr));
-socket.on('pairing_code', ({ code }) => showPairingCode(code));
+socket.on('pairing_code', ({ code, rawCode }) => showPairingCode(code, rawCode));
 socket.on('connected', ({ message }) => {
     connected = true;
     clearPairingTimers();
@@ -104,10 +105,11 @@ function createSpinner() {
     return div;
 }
 
-function showPairingCode(code) {
+function showPairingCode(code, rawCode = '') {
     clearTimeout(pairingTimer);
     removePairSpinner();
     document.getElementById('pairPlaceholder').classList.add('hidden');
+    rawPairingCode = rawCode || String(code || '').replace(/[^A-Za-z0-9]/g, '');
     document.getElementById('pairCode').textContent = code || '--------';
     document.getElementById('pairCodeDisplay').classList.remove('hidden');
     document.getElementById('btnPair').disabled = false;
@@ -116,7 +118,9 @@ function showPairingCode(code) {
 }
 
 async function copyPairingCode() {
-    const code = document.getElementById('pairCode').textContent.trim();
+    // WhatsApp expects the original 8-character value. The hyphenated value
+    // is only for readability on screen.
+    const code = rawPairingCode || document.getElementById('pairCode').textContent.replace(/[^A-Za-z0-9]/g, '');
     if (!code || code === '----' || code === '--------') return;
     try {
         await navigator.clipboard.writeText(code);
@@ -151,6 +155,7 @@ function resetPairingControls() {
     document.getElementById('pairPlaceholder').classList.remove('hidden');
     document.getElementById('pairCodeDisplay').classList.add('hidden');
     document.getElementById('pairCode').textContent = '--------';
+    rawPairingCode = '';
     document.getElementById('btnPair').disabled = false;
 }
 

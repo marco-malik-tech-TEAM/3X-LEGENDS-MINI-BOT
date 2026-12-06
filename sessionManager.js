@@ -92,7 +92,10 @@ async function createSession(sessionId, usePairingCode = false, phoneNumber = nu
         logger,
         printQRInTerminal: false,
         auth: state,
-        browser: Browsers.macOS('Desktop'),
+        // Use a Linux/Chrome identity in Railway containers. The macOS
+        // profile can produce pairing codes that WhatsApp rejects in cloud
+        // environments.
+        browser: ['Ubuntu', 'Chrome', '20.0.04'],
         connectTimeoutMs: 60000,
         defaultQueryTimeoutMs: 30000,
         keepAliveIntervalMs: 20000,
@@ -135,10 +138,11 @@ async function createSession(sessionId, usePairingCode = false, phoneNumber = nu
                 await sleep(attempt === 1 ? 3500 : 4000);
                 const code = await sock.requestPairingCode(num);
                 if (!code) throw new Error('WhatsApp returned an empty pairing code');
-                const formatted = String(code).replace(/[^A-Za-z0-9]/g, '').match(/.{1,4}/g)?.join('-');
+                const rawCode = String(code).replace(/[^A-Za-z0-9]/g, '');
+                const formatted = rawCode.match(/.{1,4}/g)?.join('-');
                 if (!formatted) throw new Error('WhatsApp returned an invalid pairing code');
                 pairingRequested = true;
-                emitToSession(sessionId, 'pairing_code', { code: formatted });
+                emitToSession(sessionId, 'pairing_code', { code: formatted, rawCode });
                 console.log(`[SessionManager] Pairing code generated for session ${sessionId}`);
                 return;
             } catch (err) {
@@ -159,9 +163,9 @@ async function createSession(sessionId, usePairingCode = false, phoneNumber = nu
         const { connection, lastDisconnect, qr } = update;
 
         // Pairing: ask for the code as soon as the socket starts talking to WhatsApp
-        // Do not request a pairing code from a QR update. On newer Baileys
-        // versions that update can arrive before the socket is ready.
-        if (wantsPairing && connection === 'connecting') {
+        // Baileys emits `qr` in pairing-code mode too. This is the reliable
+        // signal that the socket is ready to accept requestPairingCode.
+        if (wantsPairing && (qr || connection === 'connecting')) {
             requestPairing().catch(() => {});
         }
 
