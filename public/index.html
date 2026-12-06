@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3X LEGENDS MINI BOT — Connect Your WhatsApp</title>
-    <meta name="description" content="3X LEGENDS MINI BOT — Powered by MARCO MALIK, WAQAR WRITES &amp; MALIK ZIA">
+    <title>3X LEGENDS — WhatsApp Connection Hub</title>
+    <meta name="description" content="3X LEGENDS MINI BOT — secure WhatsApp QR and pairing-code connection hub">
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -14,12 +14,16 @@
     <div class="bg-grid"></div>
     <div class="bg-glow top-left"></div>
     <div class="bg-glow bottom-right"></div>
+    <div class="live-orbit orbit-one"></div>
+    <div class="live-orbit orbit-two"></div>
+    <div class="signal-line signal-one"></div>
+    <div class="signal-line signal-two"></div>
 
     <div class="wrapper">
         <!-- Header -->
         <header class="header">
             <div class="logo">
-                <div class="logo-icon">𓆩⚡𓆪</div>
+                <img class="logo-mark" src="/logo.svg" alt="3X Legends logo">
                 <div class="logo-text">
                     <h1>3X LEGENDS</h1>
                     <span>MINI BOT — Public System</span>
@@ -27,15 +31,16 @@
             </div>
             <div class="header-badge">
                 <span class="dot"></span>
-                Online
+                Live system
             </div>
         </header>
 
         <!-- Main card -->
         <div class="card" id="mainCard">
             <div class="card-header">
-                <h2>Connect Your WhatsApp</h2>
-                <p>Choose your preferred connection method below. Your session is private and secure.</p>
+                <div class="eyebrow"><span class="eyebrow-dot"></span> SECURE CONNECTION HUB</div>
+                <h2>Connect your WhatsApp</h2>
+                <p>Choose QR or phone-number pairing. Your session is isolated and the bot stays online after connection.</p>
             </div>
 
             <!-- Tab switcher -->
@@ -54,8 +59,9 @@
             <div class="panel" id="panelQR">
                 <div class="qr-zone" id="qrZone">
                     <div class="qr-placeholder" id="qrPlaceholder">
-                        <div class="qr-icon">⬜</div>
-                        <p>Click "Generate QR" to start</p>
+                        <div class="qr-icon"><span></span><span></span><span></span><span></span></div>
+                        <strong>Ready to connect</strong>
+                        <p>Generate a fresh WhatsApp QR code</p>
                     </div>
                     <img id="qrImage" class="qr-img hidden" alt="QR Code" />
                     <div class="qr-loader hidden" id="qrLoader">
@@ -83,20 +89,22 @@
                     <div class="pair-code-display hidden" id="pairCodeDisplay">
                         <div class="pair-label">Your Pairing Code</div>
                         <div class="pair-code" id="pairCode">----</div>
-                        <div class="pair-sub">Enter this code in WhatsApp → Linked Devices</div>
+                        <button class="btn btn-copy" id="copyPairCode" type="button" onclick="copyPairingCode()">Copy code</button>
+                        <div class="pair-sub">WhatsApp → Linked Devices → Link with phone number</div>
                     </div>
                     <div class="pair-placeholder" id="pairPlaceholder">
                         <div class="pair-icon">📱</div>
-                        <p>Enter your number to get a pairing code</p>
+                        <strong>Pair with your phone number</strong>
+                        <p>Enter the full number with country code</p>
                     </div>
                 </div>
 
                 <div class="input-group">
                     <label for="phoneInput">Phone Number (with country code)</label>
                     <div class="input-row">
-                        <input type="tel" id="phoneInput" placeholder="923xxxxxxxxx" maxlength="15" autocomplete="off" />
+                    <input type="tel" id="phoneInput" placeholder="923001234567" maxlength="15" inputmode="numeric" autocomplete="tel" />
                     </div>
-                    <span class="input-hint">Example: 923001234567 (no + or spaces)</span>
+                    <span class="input-hint">Example: 923001234567 — digits only, no + or spaces</span>
                 </div>
 
                 <div class="instructions">

@@ -121,11 +121,11 @@ io.on('connection', (socket) => {
     socket.on('start_pairing', async (data) => {
         try {
             const { phone } = data;
-            if (!phone || phone.replace(/[^0-9]/g, '').length < 7) {
-                socket.emit('error', { message: '❌ Please enter a valid phone number with country code.' });
+            const cleanPhone = String(phone || '').replace(/[^0-9]/g, '');
+            if (!/^\d{10,15}$/.test(cleanPhone)) {
+                socket.emit('error', { message: '❌ Enter 10–15 digits with country code, without + or spaces.' });
                 return;
             }
-            const cleanPhone = phone.replace(/[^0-9]/g, '');
             console.log(`[Server] Pairing code request for session: ${sessionId}, phone: ${cleanPhone}`);
             socket.emit('status', { message: '🔄 Requesting pairing code...' });
             await createSession(sessionId, true, cleanPhone);

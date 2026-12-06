@@ -122,15 +122,22 @@ async function createSession(sessionId, usePairingCode = false, phoneNumber = nu
 
     // --- Pairing Code flow ---------------------------------------------------
     let pairingRequested = false;
+    let pairingInProgress = false;
     async function requestPairing() {
-        if (pairingRequested) return;
-        pairingRequested = true;
+        if (pairingRequested || pairingInProgress || !phoneNumber) return;
+        pairingInProgress = true;
         const num = phoneNumber.replace(/[^0-9]/g, '');
         for (let attempt = 1; attempt <= 3; attempt++) {
             try {
-                await sleep(attempt === 1 ? 2500 : 2000);
+                // WhatsApp must finish its initial handshake before accepting
+                // requestPairingCode; calling it immediately often returns an
+                // unusable code or a generic "couldn't link device" error.
+                await sleep(attempt === 1 ? 3500 : 4000);
                 const code = await sock.requestPairingCode(num);
-                const formatted = code?.match(/.{1,4}/g)?.join('-') || code;
+                if (!code) throw new Error('WhatsApp returned an empty pairing code');
+                const formatted = String(code).replace(/[^A-Za-z0-9]/g, '').match(/.{1,4}/g)?.join('-');
+                if (!formatted) throw new Error('WhatsApp returned an invalid pairing code');
+                pairingRequested = true;
                 emitToSession(sessionId, 'pairing_code', { code: formatted });
                 console.log(`[SessionManager] Pairing code generated for session ${sessionId}`);
                 return;
@@ -143,6 +150,7 @@ async function createSession(sessionId, usePairingCode = false, phoneNumber = nu
                 }
             }
         }
+        pairingInProgress = false;
     }
     const wantsPairing = usePairingCode && phoneNumber && !sock.authState.creds.registered;
 
@@ -151,7 +159,9 @@ async function createSession(sessionId, usePairingCode = false, phoneNumber = nu
         const { connection, lastDisconnect, qr } = update;
 
         // Pairing: ask for the code as soon as the socket starts talking to WhatsApp
-        if (wantsPairing && (qr || connection === 'connecting')) {
+        // Do not request a pairing code from a QR update. On newer Baileys
+        // versions that update can arrive before the socket is ready.
+        if (wantsPairing && connection === 'connecting') {
             requestPairing().catch(() => {});
         }
 

@@ -314,3 +314,53 @@ input[type="tel"]:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba
 .owner-chip span { color: var(--text3); font-size: 0.75rem; }
 .footer-credit { margin-top: 6px; font-size: 0.82rem; color: var(--text2); }
 .footer-credit strong { color: var(--text); }
+
+/* 3X Legends professional connection hub overrides */
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(circle at 50% 12%, rgba(109,93,252,.12), transparent 34%), linear-gradient(180deg, rgba(10,14,26,.05), rgba(10,14,26,.8)); }
+.wrapper { max-width: 980px; padding-top: 34px; }
+.header { position: relative; padding: 10px 0 34px; }
+.logo-mark { width: 54px; height: 54px; filter: drop-shadow(0 0 18px rgba(53,242,154,.28)); }
+.logo { gap: 13px; }
+.logo-text h1 { letter-spacing: .02em; }
+.header-badge { backdrop-filter: blur(12px); }
+.dot.offline { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+.live-orbit { position: fixed; z-index: 0; pointer-events: none; width: 360px; height: 360px; border: 1px solid rgba(53,242,154,.12); border-radius: 50%; animation: orbitFloat 14s ease-in-out infinite; }
+.orbit-one { top: 10%; left: -190px; box-shadow: 0 0 80px rgba(53,242,154,.08); }
+.orbit-two { right: -190px; bottom: 5%; width: 430px; height: 430px; border-color: rgba(109,93,252,.15); animation-delay: -6s; }
+.signal-line { position: fixed; z-index: 0; width: 42vw; height: 1px; opacity: .35; pointer-events: none; background: linear-gradient(90deg, transparent, #35f29a, transparent); animation: signal 7s ease-in-out infinite; }
+.signal-one { top: 25%; left: -10%; transform: rotate(24deg); }
+.signal-two { right: -10%; bottom: 22%; transform: rotate(-24deg); animation-delay: -3s; background: linear-gradient(90deg, transparent, #6d5dfc, transparent); }
+@keyframes orbitFloat { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-18px) rotate(10deg); } }
+@keyframes signal { 0%,100% { opacity: .12; transform-origin: center; } 50% { opacity: .5; } }
+.card, .feature-card, .owner-chip { background: linear-gradient(145deg, rgba(20,25,39,.92), rgba(16,22,38,.84)); backdrop-filter: blur(16px); }
+.card { border-color: rgba(255,255,255,.1); }
+.card-header { position: relative; }
+.eyebrow { display: flex; align-items: center; gap: 8px; color: var(--green); font-size: .68rem; font-weight: 700; letter-spacing: .16em; margin-bottom: 12px; }
+.eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); animation: pulse 1.8s infinite; }
+.qr-zone, .pair-zone { min-height: 300px; border-color: rgba(255,255,255,.1); background: rgba(8,13,26,.62); box-shadow: inset 0 0 50px rgba(37,211,102,.025); }
+.qr-placeholder strong, .pair-placeholder strong { color: #fff; font-size: 1rem; }
+.qr-icon { width: 78px; height: 78px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; opacity: .72; }
+.qr-icon span { border: 4px solid var(--green); border-radius: 7px; box-shadow: 0 0 14px rgba(37,211,102,.22); }
+.qr-icon span:nth-child(2), .qr-icon span:nth-child(3) { border-color: #6d5dfc; }
+.pair-code-display { gap: 14px; }
+.pair-code { padding: 11px 20px; min-width: 248px; text-align: center; border: 1px solid rgba(53,242,154,.35); border-radius: 12px; background: rgba(53,242,154,.06); letter-spacing: .2em; }
+.btn-copy { padding: 10px 18px; color: var(--green); background: rgba(53,242,154,.08); border: 1px solid rgba(53,242,154,.3); }
+.btn-copy:hover { color: #06120d; background: var(--green); }
+.pair-spinner-inner { display: flex; flex-direction: column; align-items: center; gap: 16px; color: var(--text2); }
+.input-row { position: relative; }
+input[type="tel"] { border-color: rgba(255,255,255,.12); }
+.btn-primary { min-height: 50px; }
+.step { padding: 4px 0; }
+.step-num { box-shadow: 0 0 14px rgba(37,211,102,.1); }
+@media (max-width: 480px) {
+  .wrapper { padding: 18px 14px 42px; }
+  .header { flex-direction: row; text-align: left; padding-bottom: 24px; }
+  .logo-mark { width: 46px; height: 46px; }
+  .logo-text h1 { font-size: 1.12rem; }
+  .logo-text span { font-size: .63rem; }
+  .header-badge { padding: 6px 9px; font-size: .68rem; }
+  .card { padding: 22px 16px; }
+  .pair-code { min-width: 220px; font-size: 1.65rem; letter-spacing: .12em; }
+  .qr-img { width: min(260px, 78vw); height: min(260px, 78vw); }
+  .live-orbit { opacity: .45; }
+}
