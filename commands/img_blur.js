@@ -1,7 +1,8 @@
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { getBaileys } = require('../lib/baileys');
 const { Jimp, JimpMime } = require('jimp');
 async function blurCommand(sock, chatId, message, quotedMessage) {
     try {
+        const { downloadContentFromMessage } = await getBaileys();
         const img = quotedMessage?.imageMessage || message.message?.imageMessage;
         if (!img) return sock.sendMessage(chatId, { text: '❌ Send or reply to an image.' }, { quoted: message });
         const stream = await downloadContentFromMessage(img, 'image');

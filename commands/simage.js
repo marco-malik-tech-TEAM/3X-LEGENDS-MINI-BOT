@@ -1,6 +1,7 @@
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { getBaileys } = require('../lib/baileys');
 async function simageCommand(sock, quotedMessage, chatId) {
     try {
+        const { downloadContentFromMessage } = await getBaileys();
         if (!quotedMessage?.stickerMessage) return sock.sendMessage(chatId, { text: '❌ Reply to a sticker.' });
         const stream = await downloadContentFromMessage(quotedMessage.stickerMessage, 'sticker');
         const chunks=[]; for await(const c of stream) chunks.push(c);

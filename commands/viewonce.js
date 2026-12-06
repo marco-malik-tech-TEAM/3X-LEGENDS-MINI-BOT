@@ -1,5 +1,5 @@
 'use strict';
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { getBaileys } = require('../lib/baileys');
 const settings = require('../settings');
 const { unwrap, findMedia, getCached } = require('../lib/viewonce');
 
@@ -9,6 +9,7 @@ const { unwrap, findMedia, getCached } = require('../lib/viewonce');
  *        (V1, V2, V2-Extension and the newer `viewOnce` flag).
  */
 async function viewOnceCommand(sock, chatId, message) {
+    const { downloadContentFromMessage } = await getBaileys();
     const ctx = message.message?.extendedTextMessage?.contextInfo
         || message.message?.imageMessage?.contextInfo
         || message.message?.videoMessage?.contextInfo;

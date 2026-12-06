@@ -1,9 +1,10 @@
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { getBaileys } = require('../lib/baileys');
 const axios = require('axios'), FormData = require('form-data');
 const settings = require('../settings');
 const exec = {
     async exec(sock, message) {
         try {
+            const { downloadContentFromMessage } = await getBaileys();
             const chatId = message.key.remoteJid;
             const q = message.message?.extendedTextMessage?.contextInfo?.quotedMessage;
             const img = q?.imageMessage || message.message?.imageMessage;

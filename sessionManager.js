@@ -6,14 +6,6 @@
  * Supports both QR code and Pairing Code connection methods.
  */
 
-const {
-    default: makeWASocket,
-    DisconnectReason,
-    useMultiFileAuthState,
-    makeInMemoryStore,
-    fetchLatestBaileysVersion,
-    Browsers
-} = require('@whiskeysockets/baileys');
 const { Boom } = require('@hapi/boom');
 const pino = require('pino');
 const fs = require('fs');
@@ -24,6 +16,8 @@ const QRCode = require('qrcode');
 const settings = require('./settings');
 const config = require('./config');
 const { handleMessages, handleGroupParticipantUpdate } = require('./main');
+const { getBaileys } = require('./lib/baileys');
+const { normalizePhoneNumber } = require('./lib/phone');
 
 // Active sessions map: sessionId → { sock, store, status, connectedAt, ... }
 const activeSessions = new Map();
@@ -51,6 +45,14 @@ function readDataFlag(file, def) {
 }
 
 async function createSession(sessionId, usePairingCode = false, phoneNumber = null) {
+    const {
+        default: makeWASocket,
+        DisconnectReason,
+        useMultiFileAuthState,
+        makeInMemoryStore,
+        fetchLatestBaileysVersion,
+    } = await getBaileys();
+    if (phoneNumber) phoneNumber = normalizePhoneNumber(phoneNumber);
     if (activeSessions.has(sessionId)) {
         console.log(`[SessionManager] Session ${sessionId} already exists.`);
         return;
@@ -83,6 +85,13 @@ async function createSession(sessionId, usePairingCode = false, phoneNumber = nu
     }
 
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
+    let credentialWrite = Promise.resolve();
+    const persistCreds = () => {
+        credentialWrite = credentialWrite.then(() => saveCreds()).catch((err) => {
+            console.error(`[SessionManager] Credential save failed for ${sessionId}: ${err.message}`);
+        });
+        return credentialWrite;
+    };
 
     let version;
     try { ({ version } = await fetchLatestBaileysVersion()); } catch (e) { version = undefined; }
@@ -184,7 +193,7 @@ async function createSession(sessionId, usePairingCode = false, phoneNumber = nu
                 session.status = 'connected';
                 session.connectedAt = new Date();
             }
-            await saveCreds();
+            await persistCreds();
             console.log(`[SessionManager] ✅ Session ${sessionId} connected!`);
 
             emitToSession(sessionId, 'connected', {
@@ -233,7 +242,7 @@ async function createSession(sessionId, usePairingCode = false, phoneNumber = nu
     });
 
     // --- Credentials update ---
-    sock.ev.on('creds.update', saveCreds);
+    sock.ev.on('creds.update', persistCreds);
 
     // --- Message handler ---
     sock.ev.on('messages.upsert', async (chatUpdate) => {

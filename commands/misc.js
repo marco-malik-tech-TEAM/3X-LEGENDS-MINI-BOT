@@ -1,7 +1,8 @@
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { getBaileys } = require('../lib/baileys');
 const axios = require('axios');
 async function miscCommand(sock, chatId, message, args) {
     try {
+        const { downloadContentFromMessage } = await getBaileys();
         const type = args[0];
         const q = message.message?.extendedTextMessage?.contextInfo?.quotedMessage;
         const img = q?.imageMessage || message.message?.imageMessage;

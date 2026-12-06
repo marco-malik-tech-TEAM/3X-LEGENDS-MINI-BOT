@@ -19,6 +19,7 @@ const config = require('./config');
 const settings = require('./settings');
 const adminAuth = require('./admin/auth');
 const { createAdminRouter } = require('./admin/routes');
+const { normalizePhoneNumber } = require('./lib/phone');
 
 const app = express();
 const server = http.createServer(app);
@@ -121,9 +122,9 @@ io.on('connection', (socket) => {
     socket.on('start_pairing', async (data) => {
         try {
             const { phone } = data;
-            const cleanPhone = String(phone || '').replace(/[^0-9]/g, '');
-            if (!/^\d{10,15}$/.test(cleanPhone)) {
-                socket.emit('error', { message: '❌ Enter 10–15 digits with country code, without + or spaces.' });
+            let cleanPhone;
+            try { cleanPhone = normalizePhoneNumber(phone); } catch (err) {
+                socket.emit('error', { message: `❌ ${err.message}` });
                 return;
             }
             console.log(`[Server] Pairing code request for session: ${sessionId}, phone: ${cleanPhone}`);

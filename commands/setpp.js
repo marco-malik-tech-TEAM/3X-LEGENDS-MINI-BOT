@@ -1,6 +1,7 @@
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { getBaileys } = require('../lib/baileys');
 async function setppCommand(sock, chatId, message) {
     try {
+        const { downloadContentFromMessage } = await getBaileys();
         const q = message.message?.extendedTextMessage?.contextInfo?.quotedMessage;
         const img = q?.imageMessage || message.message?.imageMessage;
         if (!img) return sock.sendMessage(chatId, { text: '❌ Send or reply to an image.' }, { quoted: message });

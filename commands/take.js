@@ -1,9 +1,10 @@
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { getBaileys } = require('../lib/baileys');
 const webp = require('node-webpmux');
 const crypto = require('crypto');
 const settings = require('../settings');
 async function takeCommand(sock, chatId, message, args) {
     try {
+        const { downloadContentFromMessage } = await getBaileys();
         const packname = args[0]||settings.packname, author = args[1]||settings.author;
         const q = message.message?.extendedTextMessage?.contextInfo?.quotedMessage;
         if (!q?.stickerMessage) return sock.sendMessage(chatId, { text: '❌ Reply to a sticker.' }, { quoted: message });

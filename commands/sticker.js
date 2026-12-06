@@ -10,7 +10,7 @@
  * With stock @whiskeysockets/baileys the bot automatically falls back to a normal
  * animated sticker and tells the user so — it never pretends to send sound.
  */
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { getBaileys } = require('../lib/baileys');
 const webp = require('node-webpmux');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -94,6 +94,7 @@ async function addPackExif(webpBuffer) {
 }
 
 async function download(node, type) {
+    const { downloadContentFromMessage } = await getBaileys();
     const stream = await downloadContentFromMessage(node, type);
     const chunks = [];
     for await (const c of stream) chunks.push(c);
