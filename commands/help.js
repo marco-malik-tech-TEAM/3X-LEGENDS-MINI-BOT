@@ -24,6 +24,14 @@ const CATEGORIES = [
     { icon: '🖼️', name: 'STICKER & IMAGE', cmds: [['s'], ['sticker'], ['attp'], ['take', 'video = sound sticker'], ['simage'], ['blur'], ['removebg'], ['imagine'], ['sora'], ['emojimix'], ['metallic'], ['ice'], ['snow'], ['neon'], ['fire'], ['glitch'], ['matrix']] },
     { icon: '🎮', name: 'GAMES & FUN', cmds: [['ttt'], ['move'], ['hangman'], ['guess'], ['trivia'], ['answer'], ['8ball'], ['ship'], ['joke'], ['quote'], ['fact'], ['meme'], ['truth'], ['dare'], ['flirt'], ['shayari'], ['compliment'], ['insult'], ['simp'], ['stupid'], ['hug'], ['pat'], ['kiss'], ['cry'], ['wink']] },
     { icon: '🧠', name: 'AI & TOOLS', cmds: [['ai'], ['gpt'], ['translate'], ['tts']] },
+    { icon: '🧩', name: 'EXTRAS & ALIASES', cmds: [
+        ['menu'], ['help'], ['commands'], ['list'], ['bot'], ['status'], ['crop'], ['steal'],
+        ['rmbg'], ['nobg'], ['ytv'], ['ig'], ['fb'], ['trt'], ['del'], ['revoke'],
+        ['viewonce'], ['vv2'], ['rvo'], ['roseday'], ['goodnight'], ['gn'], ['pies'],
+        ['nom'], ['poke'], ['wasted'], ['glass'], ['jail'], ['passed'], ['triggered'],
+        ['china'], ['india'], ['japan'], ['korea'], ['malaysia'], ['indonesia'],
+        ['thailand'], ['usa'], ['pakistan'], ['uk']
+    ] },
     { icon: '📋', name: 'INFO', cmds: [['ping'], ['alive'], ['settings'], ['staff'], ['github'], ['news']] },
 ];
 
@@ -121,10 +129,17 @@ async function helpCommand(sock, chatId, message) {
     if (pick && +pick[1] >= 1 && +pick[1] <= STYLES.length) idx = +pick[1] - 1;   // manual choice
     else idx = nextStyle();                                                        // automatic: new style every time
     const text = build(idx);
+    // The menu must never fail just because the optional branding image is
+    // unavailable. Send the complete text menu as the guaranteed response;
+    // then try the image as a best-effort branded preview. A failed remote
+    // image fetch must not become "Error processing command" for .menu/.help.
+    await sock.sendMessage(chatId, { text }, { quoted: message });
     if (settings.menuImage) {
-        await sock.sendMessage(chatId, { image: { url: settings.menuImage }, caption: text }, { quoted: message });
-    } else {
-        await sock.sendMessage(chatId, { text }, { quoted: message });
+        try {
+            await sock.sendMessage(chatId, { image: { url: settings.menuImage }, caption: `⚡ ${settings.botName}` }, { quoted: message });
+        } catch (imageError) {
+            console.warn(`[Help] Menu image unavailable: ${imageError.message}`);
+        }
     }
 }
 

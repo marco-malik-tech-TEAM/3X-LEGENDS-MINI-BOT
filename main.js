@@ -337,7 +337,7 @@ async function handleMessages(sock, chatUpdate, isBaileys, sessionId) {
                     await hideTagCommand(sock, chatId, senderId, txt, null, message); break;
                 }
 
-                case userMessage.startsWith('.tag '): {
+                case userMessage === '.tag' || userMessage.startsWith('.tag '): {
                     const txt = rawText.slice(4).trim();
                     await tagCommand(sock, chatId, senderId, txt, null, message); break;
                 }
@@ -663,6 +663,7 @@ async function handleMessages(sock, chatUpdate, isBaileys, sessionId) {
                 default:
                     commandRan = false;
                     if (isGroup) await handleChatbotResponse(sock, chatId, message, rawText).catch(()=>{});
+                    else await sock.sendMessage(chatId, { text: `❌ Unknown command: ${rawText.split(/\s+/)[0]}\nType *.menu* to see all available commands.` }, { quoted: message });
                     break;
             }
         } catch (cmdErr) {
