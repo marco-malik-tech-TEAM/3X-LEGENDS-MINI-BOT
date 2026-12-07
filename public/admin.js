@@ -34,13 +34,15 @@ document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', (
     btn.classList.add('active');
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
     if (btn.dataset.tab === 'users') loadUsers();
+    if (btn.dataset.tab === 'logs') loadLogs();
 }));
 
 // --- Restart ---
 document.getElementById('restartBtn').addEventListener('click', async () => {
     if (!confirm('Bot ko abhi restart karna hai? Sab WhatsApp sessions khud-ba-khud wapas connect ho jayenge.')) return;
-    await api('/restart', { method: 'POST' });
-    alert('Restart ho raha hai... 5-10 second mein wapas ready hoga.');
+    const result = await api('/restart', { method: 'POST' });
+    alert(`Sessions restored: ${result.count || 0}`);
+    loadUsers();
 });
 
 // --- File tree ---
@@ -127,6 +129,13 @@ document.getElementById('newFileBtn').addEventListener('click', async () => {
     } catch (e) { alert(e.message); }
 });
 
+document.getElementById('newFolderBtn').addEventListener('click', async () => {
+    const p = prompt('New folder path (for example: uploads/images):');
+    if (!p) return;
+    try { await api('/folder', { method: 'POST', body: JSON.stringify({ path: p }) }); await loadFiles(); }
+    catch (e) { alert(e.message); }
+});
+
 function setMsg(text, isErr) {
     const el = document.getElementById('editorMsg');
     el.textContent = text; el.style.color = isErr ? 'var(--danger)' : 'var(--muted)';
@@ -167,6 +176,22 @@ document.getElementById('uploadInput').addEventListener('change', async (e) => {
     e.target.value = '';
 });
 
+document.getElementById('uploadNewBtn').addEventListener('click', () => document.getElementById('uploadNewInput').click());
+document.getElementById('uploadNewInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    const p = prompt('Destination path for this file:', file.name);
+    if (!p) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+        try {
+            await api('/upload', { method: 'POST', body: JSON.stringify({ path: p, contentBase64: reader.result.split(',')[1], autoRestart: document.getElementById('autoRestart').checked }) });
+            await loadFiles(); openFile(p, false); setMsg('✅ File uploaded successfully.');
+        } catch (err) { alert(err.message); }
+    };
+    reader.readAsDataURL(file);
+});
+
 // --- Users ---
 async function loadUsers() {
     const { users } = await api('/users');
@@ -174,6 +199,16 @@ async function loadUsers() {
     const body = document.querySelector('#usersTable tbody');
     body.innerHTML = users.map((u, i) => `<tr><td>${i + 1}</td><td>${u.phone || '—'}</td><td>${u.status}</td><td>${u.connectedAt ? new Date(u.connectedAt).toLocaleString() : '—'}</td></tr>`).join('') || '<tr><td colspan="4">Koi bhi connected nahi hai.</td></tr>';
 }
+
+async function loadLogs() {
+    try {
+        const { logs } = await api('/logs');
+        const el = document.getElementById('runtimeLogs');
+        el.textContent = logs.map(x => x.line || x).join('\n') || 'No runtime logs yet.';
+        el.scrollTop = el.scrollHeight;
+    } catch (e) { document.getElementById('runtimeLogs').textContent = e.message; }
+}
+document.getElementById('refreshLogsBtn').addEventListener('click', loadLogs);
 
 // --- Change password ---
 document.getElementById('pwForm').addEventListener('submit', async (e) => {

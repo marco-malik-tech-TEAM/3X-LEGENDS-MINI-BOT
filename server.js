@@ -14,7 +14,7 @@ const fs = require('fs');
 const fse = require('fs-extra');
 const { v4: uuidv4 } = require('uuid');
 
-const { createSession, restoreAllSessions, setIO, getActiveSessions, getSessionDetails } = require('./sessionManager');
+const { createSession, restoreAllSessions, restartAllSessions, setIO, getActiveSessions, getSessionDetails } = require('./sessionManager');
 const config = require('./config');
 const settings = require('./settings');
 const adminAuth = require('./admin/auth');
@@ -23,6 +23,19 @@ const { normalizePhoneNumber } = require('./lib/phone');
 
 const app = express();
 const server = http.createServer(app);
+const runtimeLogs = [];
+const keepLog = (level, args) => {
+    const line = `[${new Date().toISOString()}] ${args.map(a => {
+        if (typeof a === 'string') return a;
+        try { return JSON.stringify(a); } catch (e) { return String(a); }
+    }).join(' ')}`;
+    runtimeLogs.push({ level, line });
+    if (runtimeLogs.length > 500) runtimeLogs.splice(0, runtimeLogs.length - 500);
+};
+for (const level of ['log', 'warn', 'error']) {
+    const original = console[level].bind(console);
+    console[level] = (...args) => { keepLog(level, args); original(...args); };
+}
 const io = new Server(server, {
     cors: { origin: '*', methods: ['GET', 'POST'] },
     transports: ['websocket', 'polling']
@@ -49,28 +62,18 @@ adminAuth.ensureAccount({
     password: 'MALIK.7866', // change this from the admin panel after first login
 });
 
-// A file saved from the admin panel needs the bot running with that change —
-// without anyone touching GitHub or Railway. This respawns the process in
-// place: the old one stops listening, a new one starts, and WhatsApp
-// sessions reconnect automatically from the saved session files.
+// Restart WhatsApp sessions without exiting the Railway process. Auth files
+// remain on disk, so every linked user is restored after code/file changes.
 let restarting = false;
-function restartBot() {
-    if (restarting) return;
+async function restartBot() {
+    if (restarting) return { ok: false, message: 'Restart already running' };
     restarting = true;
-    console.log('[Admin] Restarting bot...');
-    const { spawn } = require('child_process');
-    server.close(() => {
-        const child = spawn(process.argv[0], [path.join(__dirname, 'server.js')], {
-            detached: true,
-            stdio: 'inherit',
-            env: process.env,
-            cwd: __dirname,
-        });
-        child.unref();
-        process.exit(0);
-    });
-    // Safety net: force-exit even if something keeps the server open.
-    setTimeout(() => process.exit(0), 5000);
+    console.log('[Admin] Restarting WhatsApp sessions in-process...');
+    try {
+        const count = await restartAllSessions();
+        console.log(`[Admin] Restored ${count} WhatsApp session(s).`);
+        return { ok: true, count };
+    } finally { restarting = false; }
 }
 
 // --- Routes ---
@@ -93,7 +96,7 @@ app.get('/', (req, res) => {
 });
 
 // Admin panel
-app.use('/admin/api', createAdminRouter({ getSessionDetails, restartBot }));
+app.use('/admin/api', createAdminRouter({ getSessionDetails, restartBot, getRuntimeLogs: () => runtimeLogs.slice(-200) }));
 app.get('/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });

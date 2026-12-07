@@ -25,6 +25,7 @@
     <nav>
       <button class="tab active" data-tab="files">📁 Files</button>
       <button class="tab" data-tab="users">👥 Users</button>
+      <button class="tab" data-tab="logs">▣ Live Logs</button>
       <button class="tab" data-tab="settings">⚙️ Settings</button>
     </nav>
     <div class="topbar-right">
@@ -38,6 +39,9 @@
       <div class="tree-panel">
         <div class="tree-actions">
           <button id="newFileBtn">+ New File</button>
+          <button id="newFolderBtn">+ Folder</button>
+          <button id="uploadNewBtn">📤 Upload</button>
+          <input type="file" id="uploadNewInput" hidden>
         </div>
         <div class="search-box">
           <input type="text" id="searchInput" placeholder="Error ka word/message search karein...">
@@ -71,6 +75,11 @@
       <thead><tr><th>#</th><th>Phone</th><th>Status</th><th>Connected Since</th></tr></thead>
       <tbody></tbody>
     </table>
+  </section>
+
+  <section id="tab-logs" class="tab-panel">
+    <div class="logs-head"><h2>Live Runtime Logs</h2><button id="refreshLogsBtn">Refresh</button></div>
+    <pre id="runtimeLogs">Loading...</pre>
   </section>
 
   <section id="tab-settings" class="tab-panel">

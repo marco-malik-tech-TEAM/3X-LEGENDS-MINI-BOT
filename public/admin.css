@@ -32,7 +32,8 @@ nav{display:flex;gap:6px;flex:1}
 
 .files-layout{display:flex;gap:14px;height:calc(100vh - 110px)}
 .tree-panel{width:280px;border:1px solid var(--border);border-radius:10px;overflow:auto;background:var(--panel)}
-.tree-actions{padding:10px;border-bottom:1px solid var(--border)}
+.tree-actions{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid var(--border)}
+.tree-actions button{padding:7px 8px;font-size:12px}
 #tree{padding:6px}
 .search-box{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border)}
 .search-box input{margin:0;flex:1}
@@ -60,3 +61,6 @@ nav{display:flex;gap:6px;flex:1}
 table{width:100%;border-collapse:collapse;margin-top:10px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px}
 th{color:var(--muted);font-weight:600}
+.logs-head{display:flex;align-items:center;justify-content:space-between}
+#runtimeLogs{height:calc(100vh - 170px);overflow:auto;background:#090b0f;border:1px solid var(--border);border-radius:10px;padding:14px;color:#b8f5c4;font:12px/1.5 var(--mono);white-space:pre-wrap}
+@media(max-width:800px){.topbar{flex-wrap:wrap}.topbar nav{order:3;flex-basis:100%;overflow:auto}.topbar-right{margin-left:auto}.files-layout{height:auto;min-height:calc(100vh - 180px);flex-direction:column}.tree-panel{width:100%;max-height:36vh}.editor-panel{min-height:58vh}.editor-head{align-items:flex-start;gap:8px;flex-direction:column}.editor-head>div{flex-wrap:wrap}.tab-panel{padding:10px}button{padding:8px 10px}.card{margin:12px}}

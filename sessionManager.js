@@ -264,7 +264,12 @@ async function createSession(sessionId, usePairingCode = false, phoneNumber = nu
                 }
             } catch (e) {}
 
-            await handleMessages(sock, chatUpdate, false, sessionId);
+            // Baileys may deliver more than one notify message in a batch.
+            // Process each message separately so no manually typed command is
+            // silently skipped when WhatsApp groups events together.
+            for (const message of (chatUpdate.messages || [])) {
+                await handleMessages(sock, { ...chatUpdate, messages: [message] }, false, sessionId);
+            }
         } catch (err) {
             console.error(`[Session ${sessionId}] Message error:`, err.message);
         }
@@ -306,6 +311,17 @@ async function destroySession(sessionId) {
     }
     activeSessions.delete(sessionId);
     console.log(`[SessionManager] Session ${sessionId} released from memory.`);
+}
+
+// Restart only WhatsApp sockets. Do not terminate the Node process: Railway
+// kills a detached child when the parent exits, which caused admin restarts to
+// look like failed deployments. Saved auth files remain untouched.
+async function restartAllSessions() {
+    const ids = [...activeSessions.keys()];
+    for (const sessionId of ids) await destroySession(sessionId);
+    await sleep(500);
+    await restoreAllSessions();
+    return ids.length;
 }
 
 function getActiveSessions() {
@@ -365,6 +381,7 @@ async function restoreAllSessions() {
 module.exports = {
     createSession,
     destroySession,
+    restartAllSessions,
     getActiveSessions,
     getSessionDetails,
     restoreAllSessions,

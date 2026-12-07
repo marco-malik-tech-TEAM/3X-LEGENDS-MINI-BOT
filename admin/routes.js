@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..');
 const PROTECTED = ['node_modules', '.git', 'sessions', 'data/admin.json', 'temp'];
 
 function isProtected(relPath) {
-    const norm = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
+    const norm = String(relPath || '').replace(/\\/g, '/').replace(/^\/+/, '');
     return PROTECTED.some(p => norm === p || norm.startsWith(p + '/'));
 }
 
@@ -56,9 +56,11 @@ function requireAuth(req, res, next) {
     next();
 }
 
-function createAdminRouter({ getSessionDetails, restartBot }) {
+function createAdminRouter({ getSessionDetails, restartBot, getRuntimeLogs = () => [] }) {
     const router = express.Router();
-    router.use(express.json({ limit: '5mb' }));
+    // Base64 adds roughly 33%; allow the configured 50 MB file size plus
+    // transport overhead for uploads selected from a phone gallery.
+    router.use(express.json({ limit: '70mb' }));
 
     // --- Auth ---
     router.post('/login', (req, res) => {
@@ -83,6 +85,9 @@ function createAdminRouter({ getSessionDetails, restartBot }) {
     // --- Connected users ---
     router.get('/users', requireAuth, (req, res) => {
         res.json({ users: getSessionDetails() });
+    });
+    router.get('/logs', requireAuth, (req, res) => {
+        res.json({ logs: getRuntimeLogs() });
     });
 
     // --- File manager ---
@@ -109,9 +114,19 @@ function createAdminRouter({ getSessionDetails, restartBot }) {
             // by a fresh require() reflects the edit even without restarting.
             try { delete require.cache[require.resolve(full)]; } catch (e) {}
             res.json({ ok: true });
-            if (autoRestart !== false) setTimeout(() => restartBot(), 300);
+            if (autoRestart !== false) setTimeout(() => Promise.resolve(restartBot()).catch(err => console.error('[Admin] Restart failed:', err.message)), 300);
         } catch (e) { res.status(400).json({ error: e.message }); }
     });
+    router.post('/folder', requireAuth, (req, res) => {
+        try {
+            const relPath = String(req.body?.path || '').trim();
+            if (!relPath) return res.status(400).json({ error: 'Folder path do.' });
+            if (isProtected(relPath)) return res.status(403).json({ error: 'Ye folder protected hai.' });
+            fs.mkdirSync(safeResolve(relPath), { recursive: false });
+            res.json({ ok: true });
+        } catch (e) { res.status(400).json({ error: e.code === 'EEXIST' ? 'Folder already exists.' : e.message }); }
+    });
+
     router.delete('/file', requireAuth, (req, res) => {
         try {
             const relPath = req.query.path;
@@ -163,14 +178,16 @@ function createAdminRouter({ getSessionDetails, restartBot }) {
             fs.writeFileSync(full, Buffer.from(contentBase64, 'base64'));
             try { delete require.cache[require.resolve(full)]; } catch (e) {}
             res.json({ ok: true });
-            if (autoRestart !== false) setTimeout(() => restartBot(), 300);
+            if (autoRestart !== false) setTimeout(() => Promise.resolve(restartBot()).catch(err => console.error('[Admin] Restart failed:', err.message)), 300);
         } catch (e) { res.status(400).json({ error: e.message }); }
     });
 
     // --- Manual restart ---
-    router.post('/restart', requireAuth, (req, res) => {
-        res.json({ ok: true, message: 'Restarting...' });
-        setTimeout(() => restartBot(), 300);
+    router.post('/restart', requireAuth, async (req, res) => {
+        try {
+            const result = await restartBot();
+            res.json({ ok: true, message: 'Sessions restored.', ...result });
+        } catch (e) { res.status(500).json({ error: e.message }); }
     });
 
     return router;

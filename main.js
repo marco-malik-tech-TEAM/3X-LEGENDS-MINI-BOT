@@ -138,6 +138,10 @@ async function handleMessages(sock, chatUpdate, isBaileys, sessionId) {
             || message.message?.videoMessage?.caption || '';
         const userMessage = rawText.trim().toLowerCase();
 
+        if (rawText.trim().startsWith('.')) {
+            console.log(`[Session:${sessionId}] Command received: ${rawText.trim().slice(0, 120)} chat=${chatId}`);
+        }
+
         // Auto-read
         try { if (readJson('autoread.json', { enabled:false }).enabled) await sock.readMessages([message.key]); } catch (e) {}
 
@@ -662,7 +666,7 @@ async function handleMessages(sock, chatUpdate, isBaileys, sessionId) {
                     break;
             }
         } catch (cmdErr) {
-            console.error(`[Session:${sessionId}] Command error:`, cmdErr.message);
+            console.error(`[Session:${sessionId}] Command error for "${rawText.trim().slice(0, 120)}":`, cmdErr.stack || cmdErr.message);
             try { await sock.sendMessage(chatId, { text: '❌ Error processing command. Please try again.' }); } catch (e) {}
         }
 
@@ -670,7 +674,7 @@ async function handleMessages(sock, chatUpdate, isBaileys, sessionId) {
         if (commandRan) await tryReact(sock, message).catch(()=>{});
 
     } catch (err) {
-        console.error(`[Session:${sessionId}] Handler error:`, err.message);
+        console.error(`[Session:${sessionId}] Handler error:`, err.stack || err.message);
     }
 }
 
